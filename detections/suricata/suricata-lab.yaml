@@ -1,0 +1,30 @@
+# Lab-specific excerpts from /etc/suricata/suricata.yaml on the SIEM box (Box 3).
+# Suricata listens on the sniffing NIC (enp1s0f1), which receives a copy of all
+# lab traffic from the switch's port-mirror (SPAN) destination on port 6.
+
+vars:
+  address-groups:
+    HOME_NET: "[10.10.10.0/24]"
+    EXTERNAL_NET: "any"
+
+# AF_PACKET capture on the mirror/sniffing interface
+af-packet:
+  - interface: enp1s0f1
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    use-mmap: yes
+    tpacket-v3: yes
+
+# JSON event output consumed by Wazuh (see detections/wazuh/ossec-snippets.conf)
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: /var/log/suricata/eve.json
+      types:
+        - alert
+        - dns
+        - http
+        - tls
+        - flow

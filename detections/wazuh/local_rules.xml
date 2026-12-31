@@ -1,0 +1,27 @@
+<!--
+  Custom Wazuh rules for the home SOC lab.
+  Lives at: /var/ossec/etc/rules/local_rules.xml on the Wazuh manager (Box 3).
+  These chain off Wazuh's built-in Suricata rules (group "suricata", parent sid 86601),
+  which decode the eve.json events ingested via the localfile block in ossec-snippets.conf.
+-->
+<group name="local,suricata,">
+
+  <!-- Network reconnaissance: Suricata ET SCAN signatures -> high severity, mapped to ATT&CK -->
+  <rule id="100100" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">ET SCAN</field>
+    <description>Suricata ET SCAN: possible network reconnaissance from $(src_ip) -> $(dest_ip)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,network_scan,</group>
+  </rule>
+
+  <!-- Tune out benign Suricata stream-engine events so they don't clutter the dashboard -->
+  <rule id="100101" level="0">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature">SURICATA STREAM</field>
+    <description>Suricata STREAM engine event - benign, suppressed</description>
+  </rule>
+
+</group>

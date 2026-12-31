@@ -1,0 +1,15 @@
+# Secrets and local artifacts - never commit these
+*.key
+*.pem
+*.pfx
+*_key
+secrets*
+*.env
+.env
+wazuh-install-files.tar
+*.tar
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp

@@ -1,0 +1,27 @@
+# /etc/netplan/01-lab.yaml on the SIEM box (Box 3, Ubuntu Server 24.04).
+# Two NICs: a static management port, and a passive sniffing port that receives
+# the switch port-mirror. Cloud-init network config is disabled so this persists.
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+
+    # Management interface (built-in) - Wazuh dashboard, SSH, agent traffic
+    enp0s31f6:
+      dhcp4: false
+      addresses: [10.10.10.20/24]
+      routes:
+        - to: default
+          via: 10.10.10.1
+      nameservers:
+        addresses: [10.10.10.1]
+
+    # Sniffing interface (82576 add-in NIC) - port-mirror destination, no IP.
+    # Brought up with no addressing so it only ever receives mirrored frames.
+    enp1s0f1:
+      dhcp4: false
+      dhcp6: false
+      accept-ra: false
+      link-local: []
+      optional: true
