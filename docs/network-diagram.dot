@@ -1,0 +1,59 @@
+digraph lab {
+  rankdir=TB;
+  graph [fontname="Helvetica", bgcolor="white", labelloc="t",
+         label="Home Security Operations Lab — Network Topology\n\n",
+         fontsize=24, nodesep=0.45, ranksep=0.6];
+  node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled",
+        color="#868e96", margin="0.14,0.08"];
+  edge [fontname="Helvetica", fontsize=9, color="#868e96"];
+
+  internet [label="Internet", shape=ellipse, fillcolor="#f1f3f5"];
+  att      [label="AT&T Gateway\n192.168.1.254  (WAN)", fillcolor="#e9ecef"];
+  opn      [label="OPNsense Firewall — Box 1\nLAN 10.10.10.1  ·  DHCP · DNS · VLANs · NUT", fillcolor="#ffd6d6"];
+  sw       [label="TP-Link TL-SG108PE Switch  ·  10.10.10.108\n802.1Q VLANs  ·  Port Mirror  ·  PoE+ (ports 1-4)",
+            fillcolor="#e0e0e0", width=5.4];
+
+  internet -> att [dir=none];
+  att -> opn [dir=none];
+  opn -> sw  [dir=none, label="port 1 (trunk)"];
+
+  subgraph cluster_lab {
+    label="Lab segment  —  VLAN 1  ·  10.10.10.0/24";
+    labeljust="l"; style="rounded,dashed"; color="#adb5bd"; fontcolor="#495057"; fontsize=12;
+
+    box2   [label="Box 2  ·  Proxmox pve\n10.10.10.10", fillcolor="#d0ebff"];
+    box4   [label="Box 4  ·  Proxmox pve2\n10.10.10.11", fillcolor="#d0ebff"];
+    box3   [label="Box 3  ·  Wazuh SIEM + Suricata IDS\n10.10.10.20  ·  sniffing NIC (no IP)", fillcolor="#d3f9d8"];
+    laptop [label="Admin Laptop\n10.10.10.185", fillcolor="#fff3bf"];
+
+    dc01   [label="DC01  ·  Windows Server 2025 AD\n10.10.10.30  ·  Sysmon + Wazuh agent", fillcolor="#ede7ff"];
+    win11  [label="WIN11-01  ·  Windows 11\nWazuh agent", fillcolor="#ede7ff"];
+    kali   [label="Kali  ·  Attacker", fillcolor="#ffe8cc"];
+  }
+
+  subgraph cluster_wifi {
+    label="Personal Wi-Fi  —  VLAN 20  ·  10.10.20.0/24  (firewalled from lab)";
+    labeljust="l"; style="rounded,dashed"; color="#cc5de8"; fontcolor="#862e9c"; fontsize=12;
+
+    ap   [label="EAP653 Access Point\nVLAN 20 trunk (PoE+)", fillcolor="#f3d9fa"];
+    wifi [label="Personal devices\nphone · iPad", fillcolor="#f8f0fc"];
+  }
+
+  sw -> box2   [dir=none, label="p2"];
+  sw -> box4   [dir=none, label="p7"];
+  sw -> box3   [dir=none, label="p3"];
+  sw -> laptop [dir=none, label="p5"];
+  sw -> ap     [dir=none, label="p4"];
+
+  box2 -> dc01  [dir=none];
+  box2 -> win11 [dir=none];
+  box2 -> kali  [dir=none];
+  ap   -> wifi  [dir=none];
+
+  // Monitoring pipeline (non-structural edges)
+  sw    -> box3 [style=dashed, color="#e5484d", fontcolor="#e03131", penwidth=1.6,
+                 label="port mirror (p1,2,7 → p6)\n→ Suricata", constraint=false];
+  dc01  -> box3 [style=dashed, color="#2f9e44", fontcolor="#2b8a3e", penwidth=1.4,
+                 label="Windows + Sysmon logs\n(Wazuh agents)", constraint=false];
+  win11 -> box3 [style=dashed, color="#2f9e44", penwidth=1.4, constraint=false];
+}

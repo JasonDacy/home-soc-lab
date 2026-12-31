@@ -50,6 +50,8 @@ Lab virtual machines:
 
 ## Network design and traffic flow
 
+![Network topology diagram](docs/network-diagram.png)
+
 Two subnets behind the OPNsense firewall:
 
 - `10.10.10.0/24` — the lab segment (all boxes, servers, and the attacker).
